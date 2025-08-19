@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Events</title>
+  <link rel="stylesheet" href="HomePagestyle.css">
+  <style>
+    .events-section { padding: 48px 24px; max-width: 700px; margin: 60px auto; background: #191a20; border-radius: 18px; color: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+    .event-card { background: #23232b; border-radius: 12px; padding: 18px; margin-bottom: 18px; color: #FFD600; }
+    .event-title { font-size: 1.1em; font-weight: bold; }
+    .event-detail { color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="sidebar" style="position:fixed;left:0;top:0;height:100vh;width:200px;background:#23232b;padding:32px 0;">
+    <a href="profile.html" style="display:block;padding:18px 32px;color:#FFD600;text-decoration:none;">Profile</a>
+    <a href="orders.html" style="display:block;padding:18px 32px;color:#FFD600;text-decoration:none;">User Orders</a>
+    <a href="events.html" style="display:block;padding:18px 32px;color:#FFD600;text-decoration:none;font-weight:bold;">User Events</a>
+    <a href="signin.html" style="display:block;padding:18px 32px;color:#FFD600;text-decoration:none;margin-top:60px;">Logout</a>
+  </div>
+  <div class="events-section" style="margin-left:220px;">
+    <div class="event-card">
+      <div class="event-title">Aura Hackathon</div>
+      <div class="event-detail">Date: 2025-09-01 | Status: Registered</div>
+    </div>
+    <div class="event-card">
+      <div class="event-title">Swag Movie Night</div>
+      <div class="event-detail">Date: 2025-09-10 | Status: Attended</div>
+    </div>
+    <!-- More event cards as needed -->
+  </div>
+</body>
+</html>

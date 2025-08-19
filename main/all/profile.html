@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile</title>
+
+  <link rel="stylesheet" href="HomePagestyle.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+
+  <style>
+    :root{ --accent:#FFD600; --bg:#0f1014; --panel:#191a20; --ink:#ffffff; --ink-dim:rgba(255,255,255,.75); --line:rgba(255,255,255,.08); --shadow:0 4px 24px rgba(0,0,0,.3); --r-lg:18px; --r-md:12px; --r-sm:8px; }
+    body{ background:var(--bg); color:var(--ink); }
+
+    /* Account sidebar (renamed to avoid clash with mobile .sidebar) */
+    .account-sidebar{ position:fixed; right:0; top:0; height:100vh; width:210px; background:rgba(36,36,44,.55); backdrop-filter:blur(16px); display:flex; flex-direction:column; z-index:10; box-shadow:-2px 0 16px rgba(0,0,0,.25); border-left:1px solid var(--line); padding:20px; border-radius:0 0 0 20px; }
+    .account-sidebar-links{ flex:1; display:flex; flex-direction:column; gap:20px; }
+    .account-sidebar-link{ display:flex; align-items:center; padding:12px 16px; color:var(--accent); text-decoration:none; font-weight:500; border-left:4px solid transparent; border-radius:8px; }
+    .account-sidebar-link.active{ border-left-color:var(--accent); background:var(--panel); }
+    .account-sidebar-logout{ margin-top:auto; margin-bottom:32px; padding:16px 32px; color:var(--accent); background:none; border:none; font-weight:600; font-size:1em; text-align:left; cursor:pointer; border-left:4px solid transparent; width:100%; display:flex; align-items:center; border-radius:8px; }
+
+    /* Profile card */
+    .profile-wrap{ max-width:980px; margin:60px auto; margin-right:220px; }
+    .card{ background:var(--panel); border-radius:var(--r-lg); box-shadow:var(--shadow); border:1px solid var(--line); }
+    .card-head{ display:flex; align-items:center; gap:16px; padding:20px; border-bottom:1px solid var(--line); }
+    .avatar{ width:64px; height:64px; border-radius:50%; background:var(--accent); display:grid; place-items:center; font-weight:900; color:#191a20; }
+    .hello{ font-size:1.1rem; font-weight:700; }
+    .subtle{ color:var(--ink-dim); font-size:.95rem; }
+
+    .section{ padding:20px; border-top:1px solid var(--line); }
+    .section:first-of-type{ border-top:0; }
+    .section h3{ margin:0 0 12px 0; font-size:1.05rem; }
+    .verified{ display:inline-flex; align-items:center; gap:8px; padding:4px 10px; border-radius:999px; background:rgba(255,214,0,.1); color:var(--accent); border:1px solid rgba(255,214,0,.35); font-size:.85rem; font-weight:700; }
+    .edit-link{ color:var(--accent); cursor:pointer; font-weight:600; text-decoration:underline; margin-left:12px; }
+
+    form{ padding:0 20px 20px; }
+    .grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    label{ font-weight:600; margin-bottom:6px; display:block; }
+    input,select{ width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#15161c; color:var(--ink); }
+    input[disabled]{ opacity:.75; cursor:not-allowed; }
+
+    .pills{ display:flex; gap:10px; flex-wrap:wrap; }
+    .pill{ border:1px solid var(--line); padding:8px 12px; border-radius:999px; cursor:pointer; background:#15161c; color:var(--ink-dim); user-select:none; }
+    .pill.active{ background:var(--accent); color:#191a20; border-color:transparent; font-weight:800; }
+
+    .actions{ display:flex; gap:12px; justify-content:flex-end; margin-top:18px; }
+    .btn{ display:inline-flex; align-items:center; gap:10px; padding:10px 18px; border-radius:10px; border:0; cursor:pointer; font-weight:800; }
+    .btn.primary{ background:var(--accent); color:#191a20; }
+    .btn.ghost{ background:transparent; border:1px dashed var(--line); color:var(--ink-dim); }
+
+    @media (max-width:960px){ .profile-wrap{ margin:20px; } .account-sidebar{ display:none; } .grid{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- === Header (exactly like Home) === -->
+  <header>
+    <div class="logo">Home</div>
+    <div class="search-bar"><input type="text" placeholder="Search for Movies, Events, Hackathons"></div>
+    <div class="user-auth" id="userAuth"><a href="signin.html" id="signInBtn" class="button">Sign In</a></div>
+  </header>
+
+  <!-- User slide-out (same as Home) -->
+  <style>
+    .user-sidebar{ position:fixed; top:0; right:0; height:100vh; width:220px; display:flex; flex-direction:column; z-index:999; background:rgba(36,36,44,0.55); backdrop-filter:blur(16px); box-shadow:-4px 0 32px rgba(0,0,0,0.25); border-left:1px solid rgba(255,255,255,0.08); transform:translateX(100%); transition:transform .35s cubic-bezier(.7,0,.3,1); pointer-events:none; }
+    .user-sidebar.open{ transform:translateX(0); pointer-events:auto; }
+  </style>
+  <div class="user-sidebar" id="userSidebar">
+    <button id="closeSidebarBtn" class="close-sidebar" style="align-self:flex-end;margin:18px 18px 0 0;background:none;color:#FFD600;font-size:1.3em;border:none;cursor:pointer;">X</button>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-start;"></div>
+    <button class="logout-button" id="logoutButton" style="width:100%;margin-bottom:28px;padding:16px 32px;color:#FFD600;background:none;border:none;font-weight:600;font-size:1em;text-align:left;cursor:pointer;align-self:flex-end;">Log Out</button>
+  </div>
+
+  <!-- === Nav (exactly like Home) === -->
+  <nav>
+    <ul class="nav-main">
+      <li><a href="movie_seeall.html">Movies</a></li>
+      <li><a href="events reference.html">Events</a></li>
+      <li><a href="events reference.html">Hackathons</a></li>
+    </ul>
+    <ul class="nav-right">
+      <li class="dropdown">
+        Extras
+        <div class="dropdown-content">
+          <a href="Event_registeration.html">RegisterYourEvent</a>
+          <a href="#">About</a>
+        </div>
+      </li>
+    </ul>
+    <div class="menu-button" onclick="toggleSidebar()">
+      <svg xmlns="http://www.w3.org/2000/svg" height="26" viewBox="0 96 960 960" width="26"><path d="M120 816v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z"/></svg>
+    </div>
+  </nav>
+
+  <!-- Mobile sidebar (same IDs/classes as Home) -->
+  <ul class="sidebar" id="mobileSidebar">
+    <li onclick="hideSidebar()" class="close-btn"><i class="fas fa-times"></i></li>
+    <li><a href="movie_seeall.html">Movies</a></li>
+    <li><a href="events reference.html">Events</a></li>
+    <li><a href="events reference.html">Hackathons</a></li>
+    <li class="dropdown">
+      <a href="javascript:void(0)" class="dropdown-toggle" onclick="toggleSidebarDropdown()">Extras</a>
+      <ul class="dropdown-content" id="sidebarDropdown">
+        <li><a href="Event_registeration.html">registerYourEvent</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+    </li>
+  </ul>
+  <!-- === /Header/Nav === -->
+
+  <!-- Account sidebar -->
+  <aside class="account-sidebar" aria-label="Account navigation">
+    <div class="account-sidebar-links">
+      <a href="profile.html" class="account-sidebar-link active"><i class="fas fa-user" style="margin-right:12px;"></i>Profile</a>
+      <a href="orders.html" class="account-sidebar-link"><i class="fas fa-ticket-alt" style="margin-right:12px;"></i>Your Orders</a>
+      <a href="your-events.html" class="account-sidebar-link"><i class="fas fa-calendar-alt" style="margin-right:12px;"></i>Your Events</a>
+    </div>
+    <button class="account-sidebar-logout" onclick="window.location.href='signin.html'"><i class="fas fa-sign-out-alt" style="margin-right:12px;"></i>Logout</button>
+  </aside>
+
+  <!-- Profile form -->
+  <main class="profile-wrap">
+    <div class="card">
+      <div class="card-head">
+        <div class="avatar" id="avatarInit">U</div>
+        <div>
+          <div class="hello" id="helloText">Hi, User</div>
+          <div class="subtle">Manage your account details</div>
+        </div>
+      </div>
+
+      <form id="profileForm" novalidate>
+        <section class="section">
+          <h3>Account Details</h3>
+          <div class="grid">
+            <div>
+              <label>Email Address
+                <span class="verified" id="emailStatus"><i class="far fa-check-circle"></i> Verified</span>
+                <span class="edit-link" data-target="email">Edit</span>
+              </label>
+              <input type="email" id="email" name="email" placeholder="e.g. you@example.com" disabled required/>
+            </div>
+            <div>
+              <label>Mobile Number
+                <span class="verified" id="phoneStatus"><i class="far fa-check-circle"></i> Verified</span>
+                <span class="edit-link" data-target="phone">Edit</span>
+              </label>
+              <input type="tel" id="phone" name="phone" placeholder="+91-XXXXXXXXXX" pattern="^\\+?\\d[\\d\\s-]{7,}$" disabled required/>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h3>Personal Details</h3>
+          <div class="grid">
+            <div><label>First Name</label><input type="text" id="firstName" name="firstName" placeholder="First name" required/></div>
+            <div><label>Last Name</label><input type="text" id="lastName" name="lastName" placeholder="Last name"/></div>
+            <div><label>Birthday (Optional)</label><input type="date" id="birthday" name="birthday"/></div>
+            <div>
+              <label>Identity (Optional)</label>
+              <div class="pills" id="genderGroup" role="radiogroup" aria-label="Gender">
+                <span class="pill" data-value="Woman" role="radio" aria-checked="false">Woman</span>
+                <span class="pill" data-value="Man" role="radio" aria-checked="false">Man</span>
+                <span class="pill" data-value="Other" role="radio" aria-checked="false">Other</span>
+              </div>
+            </div>
+            <div>
+              <label>Married? (Optional)</label>
+              <div class="pills" id="marriedGroup" role="radiogroup" aria-label="Married">
+                <span class="pill" data-value="Yes" role="radio" aria-checked="false">Yes</span>
+                <span class="pill" data-value="No" role="radio" aria-checked="false">No</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h3>Address (Optional)</h3>
+          <div class="grid">
+            <div><label>Area Pincode</label><input type="text" id="pincode" name="pincode" placeholder="E.g. 560001" pattern="^\\d{5,6}$"/></div>
+            <div></div>
+            <div><label>Address Line 1</label><input type="text" id="addr1" name="addr1" placeholder="Flat no., House no., Building"/></div>
+            <div><label>Address Line 2</label><input type="text" id="addr2" name="addr2" placeholder="Area, Colony, Street, Sector, Village"/></div>
+            <div><label>Landmark</label><input type="text" id="landmark" name="landmark" placeholder="E.g. Prithvi Theater"/></div>
+            <div><label>Town / City</label><input type="text" id="city" name="city" placeholder="E.g. Mumbai"/></div>
+            <div><label>State</label><input type="text" id="state" name="state" placeholder="E.g. Maharashtra"/></div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="reset" class="btn ghost">Reset</button>
+          <button type="submit" class="btn primary"><i class="far fa-save"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Home page JS for header/nav behaviors -->
+  <script src="scripthome.js"></script>
+
+  <script>
+    // === API setup (same-origin) ===
+    const API_BASE = ''; // same origin
+    const PROFILE_ENDPOINT = '/api/users/me';
+  
+    // Small fetch helper that always includes cookies (session)
+    async function apiFetch(url, init = {}) {
+      const res = await fetch(url, {
+        ...init,
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(init.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`${res.status} ${res.statusText} – ${text}`);
+      }
+      return res.json();
+    }
+  
+    // --- your existing pills helper (unchanged) ---
+    const form = document.getElementById('profileForm');
+    const pills=(id)=>({
+      el:document.getElementById(id),
+      set(v){[...this.el.querySelectorAll('.pill')].forEach(p=>{
+        const a=p.dataset.value===v; p.classList.toggle('active',a); p.setAttribute('aria-checked',String(a));
+      });},
+      get(){const a=this.el.querySelector('.pill.active');return a?a.dataset.value:'';},
+      wire(){this.el.addEventListener('click',e=>{
+        const t=e.target.closest('.pill'); if(!t) return; this.set(t.dataset.value);
+      });}
+    });
+    const genderPills=pills('genderGroup');
+    const marriedPills=pills('marriedGroup');
+    genderPills.wire(); marriedPills.wire();
+  
+    // enable inline edit for email/phone (unchanged)
+    document.querySelectorAll('.edit-link').forEach(a=>{
+      a.addEventListener('click',()=>{
+        const input=document.getElementById(a.dataset.target);
+        input.disabled=!input.disabled; input.focus();
+      });
+    });
+  
+    // Fill the form from a DTO
+    function fillForm(u){
+      const name = u.firstName || u.username || 'User';
+      document.getElementById('helloText').textContent = `Hi, ${name}`;
+      document.getElementById('avatarInit').textContent = (name[0]||'U').toUpperCase();
+  
+      // account fields
+      email.value = u.email || '';
+      phone.value = u.phone || u.mobile || '';
+  
+      // personal
+      firstName.value = u.firstName || '';
+      lastName.value  = u.lastName  || '';
+      // we accept either "birthday" or "dob" from API; your users.js maps both
+      birthday.value  = (u.birthday || u.dob || '').slice(0,10);
+      genderPills.set(u.gender || '');
+      marriedPills.set(u.married || '');
+  
+      // address
+      const a = u.address || {};
+      pincode.value  = a.pincode  || '';
+      addr1.value    = a.addr1    || '';
+      addr2.value    = a.addr2    || '';
+      landmark.value = a.landmark || '';
+      city.value     = a.city     || '';
+      state.value    = a.state    || '';
+  
+      // chips
+      emailStatus.innerHTML = (u.emailVerified ? '<i class="far fa-check-circle"></i> Verified'
+                                               : '<i class="far fa-times-circle"></i> Not Verified');
+      phoneStatus.innerHTML = (u.phoneVerified ? '<i class="far fa-check-circle"></i> Verified'
+                                               : '<i class="far fa-times-circle"></i> Not Verified');
+  
+      // lock email/phone by default
+      email.disabled = true; phone.disabled = true;
+    }
+  
+    // Load current user from backend
+    async function loadProfile(){
+      try{
+        const dto = await apiFetch(`${API_BASE}${PROFILE_ENDPOINT}`);
+        fillForm(dto);
+  
+        // mirror header username (your site expects this)
+        if (dto.firstName || dto.username) {
+          localStorage.setItem('username', dto.firstName || dto.username);
+          const userAuth=document.getElementById('userAuth');
+          if (userAuth){ userAuth.textContent = dto.firstName || dto.username; userAuth.style.color='#FFD600'; userAuth.style.fontWeight='700'; }
+        }
+      }catch(err){
+        console.error('loadProfile failed:', err);
+        // If not authenticated, bounce to sign-in
+        if (String(err).startsWith('401')) {
+          alert('Please sign in first.');
+          window.location.href = 'signin.html';
+        }
+      }
+    }
+  
+    // Build payload for PUT /api/users/me
+    function collectPayload(){
+      return {
+        // server maps both dob/birthday to same field, we’ll send "birthday"
+        firstName: firstName.value.trim(),
+        lastName:  lastName.value.trim(),
+        birthday:  birthday.value, // ISO yyyy-mm-dd
+        gender:    genderPills.get(),
+        married:   marriedPills.get(),
+        address: {
+          pincode:  pincode.value.trim(),
+          addr1:    addr1.value.trim(),
+          addr2:    addr2.value.trim(),
+          landmark: landmark.value.trim(),
+          city:     city.value.trim(),
+          state:    state.value.trim(),
+        },
+        // allow updates if you unlocked them via (Edit)
+        email: email.disabled ? undefined : email.value.trim(),
+        phone: phone.disabled ? undefined : phone.value.trim(),
+      };
+    }
+  
+    // Save to backend
+    async function saveProfile(){
+      const body = collectPayload();
+      // remove undefined keys (so we don't overwrite with undefined)
+      Object.keys(body).forEach(k => body[k] === undefined && delete body[k]);
+  
+      // if address exists, clean its undefineds too
+      if (body.address) {
+        Object.keys(body.address).forEach(k => body.address[k] === undefined && delete body.address[k]);
+      }
+  
+      const updated = await apiFetch(`${API_BASE}${PROFILE_ENDPOINT}`, {
+        method: 'PUT',
+        body: JSON.stringify(body)
+      });
+  
+      fillForm(updated);
+      // refresh header name if changed
+      const name = updated.firstName || updated.username;
+      if (name) {
+        localStorage.setItem('username', name);
+        const userAuth=document.getElementById('userAuth');
+        if (userAuth){ userAuth.textContent = name; userAuth.style.color='#FFD600'; userAuth.style.fontWeight='700'; }
+      }
+      alert('Profile saved.');
+    }
+  
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      try{ await saveProfile(); }catch(err){ console.error(err); alert('Save failed.'); }
+    });
+  
+    form.addEventListener('reset', ()=> setTimeout(loadProfile, 0));
+  
+    // bootstrap
+    loadProfile();
+  </script>
+  
+  
+  
+</body>
+</html>

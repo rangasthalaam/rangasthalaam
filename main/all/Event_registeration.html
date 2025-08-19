@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Host an Event</title>
+
+  <link rel="stylesheet" href="HomePagestyle.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+
+  <style>
+    :root{ --accent:#FFD600; --panel:#191a20; --line:rgba(255,255,255,.08); }
+    body{ color:#fff; }
+    .glass{ background:rgba(36,36,44,.55); backdrop-filter:blur(16px); border:1px solid var(--line); border-radius:18px; }
+    .wrap{ max-width:1100px; margin:24px auto; padding:0 16px; }
+    .track{ display:flex; width:100%; transition:transform .35s cubic-bezier(.4,0,.2,1); }
+    .slide{ width:100%; flex:0 0 100%; padding:20px; }
+    .card{ box-shadow:0 8px 30px rgba(0,0,0,.35); overflow:hidden; }
+    .field{ width:100%; background:#15161c; color:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; outline:none }
+    .field:focus{ border-color:#FFD600; box-shadow:0 0 0 2px rgba(255,214,0,.25); }
+    .row{ display:grid; gap:14px }
+    @media(min-width:768px){ .row-2{ grid-template-columns:1fr 1fr } .row-3{ grid-template-columns:1fr 1fr 1fr } }
+    .step-dot{ width:28px; height:28px; display:grid; place-items:center; border-radius:999px; font-weight:800; }
+    .step-on{ background:#FFD600; color:#191a20; }
+    .step-off{ background:#15161c; color:#9ca3af; }
+    .btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:10px; border:1px solid transparent; font-weight:800; cursor:pointer }
+    .btn-primary{ background:#FFD600; color:#191a20; }
+    .btn-ghost{ border:1px dashed var(--line); color:#ddd; background:transparent }
+    .help{ color:#9aa1ad; font-size:.9em }
+    .hidden{ display:none !important }
+    .success{ text-align:center; padding:28px }
+    .inline{ display:inline-flex; align-items:center; gap:10px }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">Home</div>
+    <div class="search-bar"><input id="globalSearch" type="text" placeholder="Search for Movies, Events, Hackathons"></div>
+    <div class="user-auth" id="userAuth"><a href="signin.html" id="signInBtn" class="button">Sign In</a></div>
+  </header>
+
+  <!-- User slideout -->
+  <style>
+    .user-sidebar{ position:fixed; top:0; right:0; height:100vh; width:220px; display:flex; flex-direction:column; z-index:999; background:rgba(36,36,44,0.55); backdrop-filter:blur(16px); box-shadow:-4px 0 32px rgba(0,0,0,0.25); border-left:1px solid rgba(255,255,255,0.08); transform:translateX(100%); transition:transform .35s cubic-bezier(.7,0,.3,1); pointer-events:none; }
+    .user-sidebar.open{ transform:translateX(0); pointer-events:auto; }
+  </style>
+  <div class="user-sidebar" id="userSidebar">
+    <button id="closeSidebarBtn" class="close-sidebar" style="align-self:flex-end;margin:18px 18px 0 0;background:none;color:#FFD600;font-size:1.3em;border:none;cursor:pointer;">X</button>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-start;"></div>
+    <button class="logout-button" id="logoutButton" style="width:100%;margin-bottom:28px;padding:16px 32px;color:#FFD600;background:none;border:none;font-weight:600;font-size:1em;text-align:left;cursor:pointer;align-self:flex-end;">Log Out</button>
+  </div>
+
+  <!-- Nav -->
+  <nav>
+    <ul class="nav-main">
+      <li><a href="movie_seeall.html">Movies</a></li>
+      <li><a href="events reference.html">Events</a></li>
+      <li><a href="events reference.html">Hackathons</a></li>
+    </ul>
+    <ul class="nav-right">
+      <li class="dropdown">Extras
+        <div class="dropdown-content">
+          <a href="Event_registeration.html">RegisterYourEvent</a>
+          <a href="#">About</a>
+        </div>
+      </li>
+    </ul>
+    <div class="menu-button" onclick="toggleSidebar()">
+      <svg xmlns="http://www.w3.org/2000/svg" height="26" viewBox="0 96 960 960" width="26"><path d="M120 816v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z"/></svg>
+    </div>
+  </nav>
+
+  <!-- Mobile sidebar -->
+  <ul class="sidebar" id="mobileSidebar">
+    <li onclick="hideSidebar()" class="close-btn"><i class="fas fa-times"></i></li>
+    <li><a href="movie_seeall.html">Movies</a></li>
+    <li><a href="events reference.html">Events</a></li>
+    <li><a href="events reference.html">Hackathons</a></li>
+    <li class="dropdown">
+      <a href="javascript:void(0)" class="dropdown-toggle" onclick="toggleSidebarDropdown()">Extras</a>
+      <ul class="dropdown-content" id="sidebarDropdown">
+        <li><a href="Event_registeration.html">registerYourEvent</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+    </li>
+  </ul>
+
+  <!-- Page -->
+  <main class="wrap">
+    <h1 style="font-weight:900;margin:8px 0 4px">Host an Event</h1>
+    <p class="help">Submit details below. After you submit, status becomes <b>pending_review</b>.</p>
+
+    <ol class="row" style="grid-template-columns:repeat(7, minmax(0,1fr)); gap:8px; margin:12px 0">
+      <li class="inline"><div class="step-dot step-on"  data-dot="0">1</div><span class="help">Details</span></li>
+      <li class="inline"><div class="step-dot step-off" data-dot="1">2</div><span class="help">Schedule</span></li>
+      <li class="inline"><div class="step-dot step-off" data-dot="2">3</div><span class="help">Location</span></li>
+      <li class="inline"><div class="step-dot step-off" data-dot="3">4</div><span class="help">Capacity</span></li>
+      <li class="inline"><div class="step-dot step-off" data-dot="4">5</div><span class="help">Audience</span></li>
+      <li class="inline"><div class="step-dot step-off" data-dot="5">6</div><span class="help">Payment</span></li>
+      <li class="inline"><div class="step-dot step-off" data-dot="6">7</div><span class="help">Review</span></li>
+    </ol>
+
+    <section class="glass card">
+      <div class="overflow-hidden">
+        <div id="track" class="track">
+
+          <!-- 0 — details -->
+          <div class="slide">
+            <h3 style="font-weight:800">Event details</h3>
+            <div class="row row-2">
+              <div>
+                <label class="help">Title *</label>
+                <input id="title" class="field" placeholder="AI Club Intro Workshop" maxlength="80" required>
+                <div class="help">5–80 chars</div>
+              </div>
+
+              <!-- Domain & Category -->
+              <div>
+                <label class="help">Domain *</label>
+                <select id="domain" class="field">
+                  <option value="">Choose domain</option>
+                  <option value="tech">Technical</option>
+                  <option value="nontech">Non-technical</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="help">Category *</label>
+                <select id="category" class="field"></select>
+              </div>
+
+              <div id="categoryOtherWrap" class="hidden">
+                <label class="help">Specify category</label>
+                <input id="categoryOther" class="field" placeholder="e.g., Robotics, Photography…">
+              </div>
+
+              <div style="grid-column:1/-1">
+                <label class="help">Short description *</label>
+                <input id="shortDesc" class="field" placeholder="Hands-on intro..." maxlength="300" required>
+              </div>
+
+              <div style="grid-column:1/-1">
+                <label class="help">Detailed description</label>
+                <textarea id="longDesc" class="field" rows="5" placeholder="Agenda, speakers, etc."></textarea>
+              </div>
+
+              <!-- Cover image: link OR upload -->
+              <div style="grid-column:1/-1">
+                <label class="help">Cover image</label>
+                <div class="inline" style="gap:16px;margin:6px 0">
+                  <label><input type="radio" name="coverMode" value="link" checked> Use link</label>
+                  <label><input type="radio" name="coverMode" value="upload"> Upload file</label>
+                </div>
+                <div id="coverLinkGroup"><input id="coverImageUrl" class="field" placeholder="https://... (optional)"></div>
+                <div id="coverUploadGroup" class="hidden">
+                  <input id="coverFile" type="file" accept="image/*" class="field">
+                  <div class="help">Optional. If you don’t add upload endpoint yet, keep the link option.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1 — schedule -->
+          <div class="slide">
+            <h3 style="font-weight:800">Schedule</h3>
+            <div class="row row-3">
+              <div><label class="help">Start *</label><input id="startAt" type="datetime-local" class="field"></div>
+              <div><label class="help">End *</label><input id="endAt" type="datetime-local" class="field"></div>
+              <div><label class="help">Time zone</label><input id="timezone" class="field" disabled></div>
+            </div>
+            <div style="margin-top:10px">
+              <label class="help">Event type *</label>
+              <div class="inline" style="gap:18px;margin-top:6px">
+                <label><input type="radio" name="etype" value="in-person" checked> In-person</label>
+                <label><input type="radio" name="etype" value="online"> Online</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 — location -->
+          <div class="slide">
+            <h3 style="font-weight:800">Location</h3>
+
+            <!-- where mode -->
+            <div class="inline" style="gap:18px;margin:8px 0 14px">
+              <label><input type="radio" name="locMode" value="cbit" checked> CBIT campus</label>
+              <label><input type="radio" name="locMode" value="college"> Other college</label>
+              <label><input type="radio" name="locMode" value="outside"> Outside / public venue</label>
+            </div>
+
+            <!-- college name (only for 'college') -->
+            <div id="collegeNameWrap" class="hidden">
+              <label class="help">College name *</label>
+              <input id="collegeName" class="field" placeholder="e.g., JNTU, OU…">
+            </div>
+
+            <!-- in-person address (no room) -->
+            <div id="inPersonBlock" class="row row-2">
+              <div><label class="help">Venue name *</label><input id="venueName" class="field" placeholder="Main Auditorium"></div>
+              <div><label class="help">Building</label><input id="venueBuilding" class="field" placeholder="Admin Block"></div>
+              <div><label class="help">Pincode *</label><input id="pincode" class="field" inputmode="numeric" maxlength="6" placeholder="500001"></div>
+              <div>
+                <label class="help">State *</label>
+                <select id="state" class="field">
+                  <option value="">Choose State</option>
+                  <option>TS</option><option>AP</option><option>TN</option><option>KA</option>
+                  <option>MH</option><option>DL</option><option>RJ</option><option>GJ</option>
+                  <option>WB</option><option>KL</option><option>PB</option><option>HR</option>
+                </select>
+              </div>
+              <div><label class="help">City *</label><input id="city" class="field" placeholder="Hyderabad"></div>
+              <div style="grid-column:1/-1"><label class="help">Address line 1</label><input id="addr1" class="field" placeholder="Campus Rd, Gate 2"></div>
+              <div style="grid-column:1/-1"><label class="help">Address line 2</label><input id="addr2" class="field" placeholder="Landmark etc."></div>
+            </div>
+
+            <!-- online -->
+            <div id="onlineBlock" class="hidden">
+              <label class="help">Meeting / Stream link</label>
+              <input id="meetingLink" class="field" placeholder="https://meet.google.com/... (optional)">
+            </div>
+          </div>
+
+          <!-- 3 — capacity -->
+          <div class="slide">
+            <h3 style="font-weight:800">Capacity & registration</h3>
+            <div class="row row-3">
+              <div><label class="help">Capacity *</label><input id="capacity" type="number" min="1" class="field" placeholder="120"></div>
+              <div><label class="help">Price (₹) *</label><input id="price" type="number" min="0" step="1" class="field" value="0"><div class="help">Set 0 for free</div></div>
+              <div><label class="help">Registration deadline</label><input id="regDeadline" type="datetime-local" class="field"></div>
+            </div>
+          </div>
+
+          <!-- 4 — audience -->
+          <div class="slide">
+            <h3 style="font-weight:800">Audience & policies</h3>
+            <div class="row row-2">
+              <div>
+                <label class="help">Who can attend?</label>
+                <select id="audience" class="field">
+                  <option value="college-only">This college only</option>
+                  <option value="open" selected>Open to all</option>
+                </select>
+              </div>
+              <div id="domainWrap" class="hidden">
+                <label class="help">Allowed email domain (if restricted)</label>
+                <input id="emailDomain" class="field" placeholder="example.edu (optional)">
+                <div class="help">Only @example.edu can register if set</div>
+              </div>
+              <div style="grid-column:1/-1">
+                <label class="help">Prerequisites / bring (optional)</label>
+                <input id="prereq" class="field" placeholder="Bring laptop, install Node.js, etc.">
+              </div>
+            </div>
+
+            <div class="help" style="margin:10px 0">
+              Please read our <a href="policy.html" target="_blank" style="color:#FFD600;text-decoration:underline">policy & code of conduct</a>.
+            </div>
+            <div><label><input id="coc" type="checkbox"> I agree to the event code of conduct.</label></div>
+          </div>
+
+          <!-- 5 — payment -->
+          <div class="slide">
+            <h3 style="font-weight:800">Payment & payouts</h3>
+            <div class="help" style="margin-bottom:8px">⚠️ Don’t put bank numbers here. Use a payment link or on-site notes.</div>
+            <div class="inline" style="gap:18px;flex-wrap:wrap">
+              <label><input type="radio" name="payMethod" value="free" checked> Free event</label>
+              <label><input type="radio" name="payMethod" value="external-link"> External payment link</label>
+              <label><input type="radio" name="payMethod" value="onsite"> On-site cash / UPI QR</label>
+            </div>
+            <div id="externalLinkWrap" class="hidden" style="margin-top:10px">
+              <label class="help">Payment link (Razorpay/Stripe)</label>
+              <input id="paymentLink" class="field" placeholder="https://rzp.io/l/...">
+            </div>
+            <div id="onsiteWrap" class="hidden" style="margin-top:10px">
+              <label class="help">On-site notes</label>
+              <input id="onsiteNotes" class="field" placeholder="Pay at registration desk; UPI QR provided.">
+            </div>
+          </div>
+
+          <!-- 6 — review -->
+          <div class="slide">
+            <h3 style="font-weight:800">Review & submit</h3>
+            <div id="reviewBox" class="glass" style="padding:12px"></div>
+            <div class="help" style="margin-top:10px">Submitting sets status to <b>pending_review</b>.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:12px;border-top:1px solid var(--line)">
+        <button id="backBtn" class="btn btn-ghost" type="button">Back</button>
+        <div class="inline" style="gap:10px">
+          <button id="saveDraftBtn" class="btn btn-ghost" type="button">Save draft</button>
+          <button id="nextBtn" class="btn btn-primary" type="button">Next</button>
+          <button id="submitBtn" class="btn btn-primary hidden" type="button">Submit</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="successWrap" class="glass success hidden">
+      <div style="color:var(--accent);font-weight:900;font-size:1.3rem">Submitted!</div>
+      <p class="help">Your event is under review. You’ll see it listed after approval.</p>
+      <div style="margin-top:12px">
+        <a class="btn btn-ghost" href="homepage.html">Go Home</a>
+        <a class="btn btn-primary" href="profile.html">Your Events</a>
+      </div>
+    </section>
+
+    <div id="toast" class="glass hidden" style="position:fixed;bottom:18px;right:18px;padding:10px 14px"></div>
+  </main>
+
+  <script src="scripthome.js"></script>
+
+  <script>
+    // simple search redirect
+    (function(){
+      const inp = document.getElementById('globalSearch');
+      if (!inp) return;
+      inp.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter') {
+          const q = inp.value.trim();
+          if (!q) return;
+          window.location.href = 'movie_seeall.html?search=' + encodeURIComponent(q);
+        }
+      });
+    })();
+
+    // helpers
+    const $  = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    $('#timezone').value = tz;
+
+    function toast(msg, ok=true){
+      const el = $('#toast'); el.textContent = msg;
+      el.style.color = ok ? '#10B981' : '#F87171';
+      el.classList.remove('hidden'); setTimeout(()=> el.classList.add('hidden'), 2000);
+    }
+    const fetchWithCreds = (url, init={}) =>
+      fetch(url, { credentials:'include', headers:{ 'Content-Type':'application/json', ...(init.headers||{}) }, ...init });
+
+    // domain → category options
+    const TECH = ['Workshop','Talk','Hackathon','Coding Contest','Seminar','Tech Fest','Other'];
+    const NONTECH = ['Cultural','Arts','Dance','Singing','Drama','Film Making','Sports','Photography','Other'];
+    function loadCategories(){
+      const dom = $('#domain').value;
+      const sel = $('#category');
+      const list = dom==='tech' ? TECH : dom==='nontech' ? NONTECH : [];
+      sel.innerHTML = '<option value="">Choose</option>' + list.map(x=>`<option>${x}</option>`).join('');
+      $('#categoryOtherWrap').classList.add('hidden');
+      $('#categoryOther').value = '';
+    }
+    $('#domain').addEventListener('change', loadCategories);
+    $('#category').addEventListener('change', ()=>{
+      const isOther = $('#category').value === 'Other';
+      $('#categoryOtherWrap').classList.toggle('hidden', !isOther);
+    });
+
+    // cover mode toggle
+    $$('input[name="coverMode"]').forEach(r => r.addEventListener('change', ()=>{
+      const m = document.querySelector('input[name="coverMode"]:checked').value;
+      $('#coverLinkGroup').classList.toggle('hidden', m!=='link');
+      $('#coverUploadGroup').classList.toggle('hidden', m!=='upload');
+    }));
+
+    // stepper
+    let step = 0; const MAX = 6;
+    function showStep(n){
+      step = Math.max(0, Math.min(MAX, n));
+      $('#track').style.transform = 'translateX(' + (-100*step) + '%)';
+      $$('[data-dot]').forEach(d => { const i = +d.dataset.dot; d.className='step-dot '+(i<=step?'step-on':'step-off'); });
+      $('#backBtn').disabled = (step===0);
+      $('#nextBtn').classList.toggle('hidden', step===MAX);
+      $('#submitBtn').classList.toggle('hidden', step!==MAX);
+
+      // type toggles
+      const type = document.querySelector('input[name="etype"]:checked')?.value || 'in-person';
+      $('#inPersonBlock').classList.toggle('hidden', type!=='in-person');
+      $('#onlineBlock').classList.toggle('hidden', type!=='online');
+
+      // location mode
+      const lm = document.querySelector('input[name="locMode"]:checked')?.value || 'cbit';
+      $('#collegeNameWrap').classList.toggle('hidden', lm!=='college');
+      if (lm==='cbit'){ // prefill CBIT bits and lock some
+        $('#venueName').value = 'CBIT Campus';
+        $('#venueBuilding').value = '—';
+        $('#pincode').value = '500075';
+        $('#state').value = 'TS';
+        $('#city').value = 'Hyderabad';
+      }
+
+      // payment toggles
+      const pm = document.querySelector('input[name="payMethod"]:checked')?.value || 'free';
+      $('#externalLinkWrap').classList.toggle('hidden', pm!=='external-link');
+      $('#onsiteWrap').classList.toggle('hidden', pm!=='onsite');
+
+      // audience domain
+      $('#domainWrap').classList.toggle('hidden', $('#audience').value!=='college-only');
+
+      if (step===MAX) renderReview();
+    }
+    $('#backBtn').addEventListener('click', ()=> showStep(step-1));
+    $('#nextBtn').addEventListener('click', ()=> { if(validate(step)) showStep(step+1); });
+    $$('input[name="etype"]').forEach(r=> r.addEventListener('change', ()=> showStep(step)));
+    $$('input[name="payMethod"]').forEach(r=> r.addEventListener('change', ()=> showStep(step)));
+    $$('input[name="locMode"]').forEach(r=> r.addEventListener('change', ()=> showStep(step)));
+    $('#audience').addEventListener('change', ()=> showStep(step));
+
+    // pincode: only 6 digits
+    $('#pincode').addEventListener('input', ()=>{
+      $('#pincode').value = $('#pincode').value.replace(/\D/g,'').slice(0,6);
+    });
+
+    // organizer prefill
+    let organizer = { club:'', name:'', email:'', phone:'', username:'anon' };
+    (async function(){
+      try{
+        const res = await fetchWithCreds('/api/users/me');
+        if (res.ok){
+          const u = await res.json();
+          organizer = {
+            club:'',
+            name: u.firstName ? (u.firstName + (u.lastName?(' '+u.lastName):'')) : (u.username || ''),
+            email: u.email || '',
+            phone: u.phone || u.mobile || '',
+            username: u.username || 'anon'
+          };
+          // also reflect header username if your header didn't already do it
+          const ua = document.getElementById('userAuth'); if (ua && organizer.name){ ua.textContent = organizer.name; ua.style.color='#FFD600'; ua.style.fontWeight='700'; }
+        }
+      }catch{}
+    })();
+
+    function v(id){ return (document.getElementById(id)?.value || '').trim(); }
+    function n(id){ const x = +v(id); return isFinite(x) ? x : 0; }
+
+    // build payload
+    function basePayload(status='draft'){
+      const type = document.querySelector('input[name="etype"]:checked')?.value || 'in-person';
+      const pm = document.querySelector('input[name="payMethod"]:checked')?.value || 'free';
+      const aud = $('#audience').value;
+      const locMode = document.querySelector('input[name="locMode"]:checked')?.value || 'cbit';
+      const domainSel = $('#domain').value;
+      let categoryVal = $('#category').value || '';
+      if (categoryVal==='Other') categoryVal = v('categoryOther');
+
+      return {
+        domain: domainSel,
+        category: categoryVal,
+        title: v('title'),
+        description: v('shortDesc'),
+        longDescription: v('longDesc'),
+        coverImageUrl: null, // set later depending on link/upload
+        type,
+        startAt: v('startAt') ? new Date(v('startAt')).toISOString() : null,
+        endAt:   v('endAt')   ? new Date(v('endAt')).toISOString()   : null,
+        timezone: v('timezone') || tz,
+        capacity: Math.max(1, n('capacity')),
+        price: Math.max(0, n('price')),
+        registrationDeadline: v('regDeadline') ? new Date(v('regDeadline')).toISOString() : null,
+        locationMode: locMode,
+        collegeName: (locMode==='college') ? v('collegeName') : null,
+        venue: type==='in-person' ? {
+          name:v('venueName'), building:v('venueBuilding'),
+          addr1:v('addr1'), addr2:v('addr2'),
+          city:v('city'), state:v('state'), pincode:v('pincode')
+        } : null,
+        online: type==='online' ? { meetingLink: v('meetingLink') } : null,
+        audience: aud,
+        allowedEmailDomain: aud==='college-only' ? v('emailDomain') : null,
+        prerequisites: v('prereq'),
+        payment: {
+          method: pm,
+          externalLink: pm==='external-link' ? v('paymentLink') : null,
+          onsiteNotes:  pm==='onsite' ? v('onsiteNotes') : null
+        },
+        organizer,
+        status
+      };
+    }
+
+    // minimal validation per step
+    function validate(s){
+      if (s===0){
+        if (v('title').length < 5) return toast('Title must be at least 5 chars', false), false;
+        if (!$('#domain').value) return toast('Choose domain', false), false;
+        if (!$('#category').value) return toast('Choose category', false), false;
+        if ($('#category').value==='Other' && v('categoryOther').length < 3) return toast('Specify category', false), false;
+        if (v('shortDesc').length < 20) return toast('Short description must be 20+ chars', false), false;
+        // cover: if link mode and filled, ensure http(s)
+        const cm = document.querySelector('input[name="coverMode"]:checked').value;
+        if (cm==='link' && v('coverImageUrl') && !/^https?:\/\//i.test(v('coverImageUrl'))) return toast('Cover link must be http(s)', false), false;
+      }
+      if (s===1){
+        if (!v('startAt') || !v('endAt')) return toast('Start & End required', false), false;
+        if (new Date(v('startAt')) >= new Date(v('endAt'))) return toast('End must be after Start', false), false;
+      }
+      if (s===2){
+        const type = document.querySelector('input[name="etype"]:checked')?.value || 'in-person';
+        if (type==='in-person'){
+          const lm = document.querySelector('input[name="locMode"]:checked')?.value || 'cbit';
+          if (lm==='college' && v('collegeName').length<3) return toast('College name required', false), false;
+          if (v('venueName').length < 2) return toast('Venue name required', false), false;
+          if (!/^\d{6}$/.test(v('pincode'))) return toast('Pincode must be 6 digits', false), false;
+          if (!v('state')) return toast('Choose state', false), false;
+          if (!v('city')) return toast('City required', false), false;
+        }
+      }
+      if (s===3){
+        if (n('capacity') < 1) return toast('Capacity must be >= 1', false), false;
+        if (n('price') < 0) return toast('Price cannot be negative', false), false;
+      }
+      if (s===4){
+        if (!$('#coc').checked) return toast('Accept Code of Conduct', false), false;
+      }
+      if (s===5){
+        const pm = document.querySelector('input[name="payMethod"]:checked')?.value || 'free';
+        if (pm==='external-link' && !/^https?:\/\//i.test(v('paymentLink'))) return toast('Enter valid payment URL', false), false;
+      }
+      return true;
+    }
+
+    function linesKV(k,v){ return `
+      <div style="display:flex;gap:12px;margin:4px 0">
+        <div style="width:160px;color:#9aa1ad">${k}</div>
+        <div>${(v??'—').toString().replaceAll('<','&lt;').replaceAll('>','&gt;')}</div>
+      </div>`; }
+
+    function renderReview(){
+      const p = basePayload('pending_review');
+      const when = (p.startAt?new Date(p.startAt).toLocaleString():'-') + ' → ' + (p.endAt?new Date(p.endAt).toLocaleString():'-');
+      $('#reviewBox').innerHTML = [
+        linesKV('Title', p.title),
+        linesKV('Domain', p.domain),
+        linesKV('Category', p.category),
+        linesKV('Type', p.type),
+        linesKV('When', when),
+        linesKV('Capacity', p.capacity),
+        linesKV('Price', p.price ? '₹'+p.price : 'Free'),
+        linesKV('Audience', p.audience + (p.allowedEmailDomain ? ` (${p.allowedEmailDomain})` : '')),
+        linesKV('Venue', p.type==='in-person' ? [p.venue?.name,p.venue?.building,p.venue?.city,p.venue?.state,p.venue?.pincode].filter(Boolean).join(', ') : '—'),
+        linesKV('Online link', p.type==='online' ? (p.online?.meetingLink||'—') : '—'),
+        linesKV('Payment', p.payment.method + (p.payment.externalLink ? ` (${p.payment.externalLink})` : '')),
+        linesKV('Organizer', `${p.organizer.name||''}${p.organizer.email?' · '+p.organizer.email:''}`)
+      ].join('');
+    }
+
+    // per-user draft key
+    let DRAFT_KEY = 'eventDraft:anon';
+    async function assignDraftKey(){
+      try{
+        const r = await fetchWithCreds('/api/users/me');
+        if (r.ok){ const u = await r.json(); DRAFT_KEY = 'eventDraft:'+(u.username||'anon'); }
+      }catch{}
+    }
+    assignDraftKey();
+
+    // save / load draft
+    function saveDraftLocally(){
+      const d = basePayload('draft');
+      d.coverImageUrl = v('coverImageUrl'); // store link if typed
+      d.coverMode = document.querySelector('input[name="coverMode"]:checked').value;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      toast('Draft saved');
+    }
+    function loadDraftLocally(){
+      try{
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        // details
+        $('#title').value = d.title || '';
+        $('#domain').value = d.domain || '';
+        loadCategories();
+        if (d.category){
+          const list = Array.from($('#category').options).map(o=>o.textContent);
+          if (list.includes(d.category)) $('#category').value = d.category;
+          else { $('#category').value = 'Other'; $('#categoryOtherWrap').classList.remove('hidden'); $('#categoryOther').value = d.category; }
+        }
+        $('#shortDesc').value = d.description || '';
+        $('#longDesc').value  = d.longDescription || '';
+        // cover
+        const cm = d.coverMode || 'link';
+        document.querySelectorAll('input[name="coverMode"]').forEach(r=> r.checked = (r.value===cm));
+        $('#coverLinkGroup').classList.toggle('hidden', cm!=='link');
+        $('#coverUploadGroup').classList.toggle('hidden', cm!=='upload');
+        $('#coverImageUrl').value = d.coverImageUrl || '';
+
+        // schedule
+        if (d.startAt) $('#startAt').value = new Date(d.startAt).toISOString().slice(0,16);
+        if (d.endAt)   $('#endAt').value   = new Date(d.endAt).toISOString().slice(0,16);
+
+        // location
+        document.querySelectorAll('input[name="locMode"]').forEach(r=> r.checked = (r.value===(d.locationMode||'cbit')));
+        $('#collegeName').value = d.collegeName || '';
+        $('#venueName').value = d.venue?.name || '';
+        $('#venueBuilding').value = d.venue?.building || '';
+        $('#pincode').value = d.venue?.pincode || '';
+        $('#state').value = d.venue?.state || '';
+        $('#city').value = d.venue?.city || '';
+        $('#addr1').value = d.venue?.addr1 || '';
+        $('#addr2').value = d.venue?.addr2 || '';
+
+        // capacity & price
+        $('#capacity').value = d.capacity || 0;
+        $('#price').value = (d.price ?? 0);
+        if (d.registrationDeadline) $('#regDeadline').value = new Date(d.registrationDeadline).toISOString().slice(0,16);
+
+        // audience
+        $('#audience').value = d.audience || 'open';
+        $('#emailDomain').value = d.allowedEmailDomain || '';
+        $('#prereq').value = d.prerequisites || '';
+        $('#coc').checked = true;
+
+        // payment
+        document.querySelectorAll('input[name="payMethod"]').forEach(r=> r.checked = (r.value===(d.payment?.method||'free')));
+        $('#paymentLink').value = d.payment?.externalLink || '';
+        $('#onsiteNotes').value = d.payment?.onsiteNotes || '';
+
+        showStep(step); // refresh visibility
+      }catch{}
+    }
+
+    // buttons
+    $('#saveDraftBtn').addEventListener('click', saveDraftLocally);
+    $('#submitBtn').addEventListener('click', async ()=>{
+      if (!validate(5)) { showStep(5); return; }
+
+      // build payload and resolve cover image url depending on mode
+      let p = basePayload('pending_review');
+
+      const coverMode = document.querySelector('input[name="coverMode"]:checked').value;
+      if (coverMode==='link'){
+        p.coverImageUrl = v('coverImageUrl') || null;
+      } else {
+        const file = document.getElementById('coverFile').files?.[0];
+        if (file){
+          try{
+            const fd = new FormData(); fd.append('file', file);
+            const up = await fetch('/api/uploads/image', { method:'POST', credentials:'include', body: fd });
+            if (up.ok){ const out = await up.json(); p.coverImageUrl = out.url; } // needs tiny server endpoint
+          }catch{}
+        }
+      }
+
+      try{
+        const res = await fetchWithCreds('/api/events', { method:'POST', body: JSON.stringify(p) });
+        if (!res.ok) throw new Error(await res.text() || 'Submit failed');
+        document.querySelector('.card').classList.add('hidden');
+        $('#successWrap').classList.remove('hidden');
+        localStorage.removeItem(DRAFT_KEY);
+        toast('Event submitted');
+      }catch(e){ toast(e.message || 'Submit failed', false); }
+    });
+
+    // boot
+    loadCategories();            // start with empty cat list
+    showStep(0);
+    // wait a tick so DRAFT_KEY resolves to user, then load draft for that user
+    setTimeout(loadDraftLocally, 300);
+  </script>
+</body>
+</html>

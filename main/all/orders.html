@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Orders</title>
+
+  <link rel="stylesheet" href="HomePagestyle.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+
+  <style>
+    :root{ --accent:#FFD600; --bg:#0f1014; --panel:#191a20; --ink:#ffffff; --ink-dim:rgba(255,255,255,.75); --line:rgba(255,255,255,.08); --shadow:0 4px 24px rgba(0,0,0,.3); --radius-lg:18px; --radius-md:12px; --radius-sm:8px; --pad:24px; }
+    body{ background:var(--bg); color:var(--ink); }
+
+    /* Account sidebar (renamed) */
+    .account-sidebar{ position:fixed; right:0; top:0; height:100vh; width:210px; background:rgba(36,36,44,.55); backdrop-filter:blur(16px); display:flex; flex-direction:column; z-index:10; box-shadow:-2px 0 16px rgba(0,0,0,.25); border-left:1px solid var(--line); padding:20px; border-radius:0 0 0 20px; }
+    .account-sidebar-links{ flex:1; display:flex; flex-direction:column; gap:20px; }
+    .account-sidebar-link{ display:flex; align-items:center; padding:12px 16px; color:var(--accent); text-decoration:none; font-weight:500; border-left:4px solid transparent; border-radius:8px; }
+    .account-sidebar-link.active{ border-left-color:var(--accent); background:var(--panel); }
+    .account-sidebar-logout{ margin-top:auto; margin-bottom:32px; padding:16px 32px; color:var(--accent); background:none; border:none; font-weight:600; font-size:1em; text-align:left; cursor:pointer; border-left:4px solid transparent; width:100%; display:flex; align-items:center; border-radius:8px; }
+
+    /* Orders section */
+    .orders-section{ padding:48px var(--pad); max-width:900px; margin:60px auto; margin-right:220px; background:var(--panel); border-radius:var(--radius-lg); box-shadow:var(--shadow); }
+    .section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+    .section-title{ font-size:1.4rem; font-weight:700; letter-spacing:.3px; }
+
+    .empty-state{ display:grid; place-items:center; padding:36px; border:1px dashed var(--line); border-radius:var(--radius-md); background:rgba(255,255,255,0.02); text-align:center; gap:12px; }
+    .empty-state i{ font-size:42px; color:var(--accent); }
+    .empty-state p{ margin:0; color:var(--ink-dim); }
+    .btn{ display:inline-flex; align-items:center; gap:10px; background:var(--accent); color:#191a20; font-weight:800; border:0; border-radius:var(--radius-sm); padding:10px 16px; cursor:pointer; text-decoration:none; }
+
+    .orders-list{ display:grid; gap:14px; margin-top:12px; }
+    .order-card{ display:grid; grid-template-columns:1fr auto; gap:12px; background:#15161c; border:1px solid var(--line); border-radius:var(--radius-md); padding:16px; }
+    .order-title{ font-weight:700; }
+    .order-sub{ color:var(--ink-dim); font-size:.95rem; margin-top:4px; }
+    .order-meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; color:var(--ink-dim); }
+    .meta-chip{ display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,0.04); border:1px solid var(--line); font-size:.9rem; }
+    .order-actions{ display:flex; align-items:center; gap:10px; }
+    .link{ color:var(--accent); text-decoration:none; font-weight:600; border-bottom:1px dashed var(--accent); }
+
+    @media (max-width:960px){ .orders-section{ margin-right:0; margin:20px; } .account-sidebar{ display:none; } .order-card{ grid-template-columns:1fr; } .order-actions{ justify-content:flex-start; } }
+  </style>
+</head>
+<body>
+
+  <!-- === Header (same as Home) === -->
+  <header>
+    <div class="logo">Home</div>
+    <div class="search-bar"><input type="text" placeholder="Search for Movies, Events, Hackathons"></div>
+    <div class="user-auth" id="userAuth"><a href="signin.html" id="signInBtn" class="button">Sign In</a></div>
+  </header>
+
+  <!-- User slide-out (same as Home) -->
+  <style>
+    .user-sidebar{ position:fixed; top:0; right:0; height:100vh; width:220px; display:flex; flex-direction:column; z-index:999; background:rgba(36,36,44,0.55); backdrop-filter:blur(16px); box-shadow:-4px 0 32px rgba(0,0,0,0.25); border-left:1px solid rgba(255,255,255,0.08); transform:translateX(100%); transition:transform .35s cubic-bezier(.7,0,.3,1); pointer-events:none; }
+    .user-sidebar.open{ transform:translateX(0); pointer-events:auto; }
+  </style>
+  <div class="user-sidebar" id="userSidebar">
+    <button id="closeSidebarBtn" class="close-sidebar" style="align-self:flex-end;margin:18px 18px 0 0;background:none;color:#FFD600;font-size:1.3em;border:none;cursor:pointer;">X</button>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-start;"></div>
+    <button class="logout-button" id="logoutButton" style="width:100%;margin-bottom:28px;padding:16px 32px;color:#FFD600;background:none;border:none;font-weight:600;font-size:1em;text-align:left;cursor:pointer;align-self:flex-end;">Log Out</button>
+  </div>
+
+  <!-- === Nav (same as Home) === -->
+  <nav>
+    <ul class="nav-main">
+      <li><a href="movie_seeall.html">Movies</a></li>
+      <li><a href="events reference.html">Events</a></li>
+      <li><a href="events reference.html">Hackathons</a></li>
+    </ul>
+    <ul class="nav-right">
+      <li class="dropdown">
+        Extras
+        <div class="dropdown-content">
+          <a href="Event_registeration.html">RegisterYourEvent</a>
+          <a href="#">About</a>
+        </div>
+      </li>
+    </ul>
+    <div class="menu-button" onclick="toggleSidebar()">
+      <svg xmlns="http://www.w3.org/2000/svg" height="26" viewBox="0 96 960 960" width="26"><path d="M120 816v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z"/></svg>
+    </div>
+  </nav>
+
+  <!-- Mobile sidebar -->
+  <ul class="sidebar" id="mobileSidebar">
+    <li onclick="hideSidebar()" class="close-btn"><i class="fas fa-times"></i></li>
+    <li><a href="movie_seeall.html">Movies</a></li>
+    <li><a href="events reference.html">Events</a></li>
+    <li><a href="events reference.html">Hackathons</a></li>
+    <li class="dropdown">
+      <a href="javascript:void(0)" class="dropdown-toggle" onclick="toggleSidebarDropdown()">Extras</a>
+      <ul class="dropdown-content" id="sidebarDropdown">
+        <li><a href="Event_registeration.html">registerYourEvent</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+    </li>
+  </ul>
+  <!-- === /Header/Nav === -->
+
+  <!-- Account sidebar -->
+  <aside class="account-sidebar" aria-label="Account navigation">
+    <div class="account-sidebar-links">
+      <a href="profile.html" class="account-sidebar-link"><i class="fas fa-user" style="margin-right:12px;"></i>Profile</a>
+      <a href="orders.html" class="account-sidebar-link active"><i class="fas fa-ticket-alt" style="margin-right:12px;"></i>Your Orders</a>
+      <a href="your-events.html" class="account-sidebar-link"><i class="fas fa-calendar-alt" style="margin-right:12px;"></i>Your Events</a>
+    </div>
+    <button class="account-sidebar-logout" onclick="window.location.href='signin.html'"><i class="fas fa-sign-out-alt" style="margin-right:12px;"></i>Logout</button>
+  </aside>
+
+  <!-- Orders -->
+  <main class="orders-section">
+    <div class="section-head">
+      <div class="section-title">Your Orders</div>
+      <div aria-hidden="true" style="color:var(--ink-dim);font-size:.95rem;">Last 12 months</div>
+    </div>
+    <div id="ordersContainer" class="orders-list" aria-live="polite"></div>
+  </main>
+
+  <script src="scripthome.js"></script>
+  <script>
+    function readOrders(){ try{ const raw=localStorage.getItem('orders'); if(!raw) return []; const arr=JSON.parse(raw); return Array.isArray(arr)?arr:[]; }catch{ return []; } }
+    function formatINR(paise){ const rupees=(paise??0)/100; return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(rupees); }
+    function formatDate(iso){ const d=iso?new Date(iso):new Date(); return d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+    function renderOrderCard(order){
+      const card=document.createElement('article'); card.className='order-card';
+      const left=document.createElement('div'); const right=document.createElement('div'); right.className='order-actions';
+      const title=document.createElement('div'); title.className='order-title'; title.textContent=order.title??'Booking';
+      const sub=document.createElement('div'); sub.className='order-sub'; sub.textContent=order.category?`${order.category}`:'';
+      const meta=document.createElement('div'); meta.className='order-meta';
+      const chip=(icon,text)=>{ const s=document.createElement('span'); s.className='meta-chip'; s.innerHTML=`<i class="${icon}"></i>${text}`; return s; };
+      meta.append(chip('far fa-calendar',formatDate(order.dateISO)), chip('fas fa-map-marker-alt',order.venue??'TBA'), chip('fas fa-users',String(order.qty??1)), chip('fas fa-rupee-sign',formatINR(order.amountPaise??0)));
+      left.append(title,sub,meta);
+      const view=document.createElement('a'); view.href='#'; view.className='btn'; view.innerHTML='<i class="fas fa-ticket-alt"></i> View Ticket'; view.setAttribute('aria-label',`View ticket for ${order.title??'booking'}`);
+      const help=document.createElement('a'); help.href='support.html'; help.className='link'; help.textContent='Need help?';
+      right.append(view,help); card.append(left,right); return card;
+    }
+    (function renderOrders(){
+      const container=document.getElementById('ordersContainer'); const orders=readOrders();
+      if(!orders.length){ const empty=document.createElement('div'); empty.className='empty-state'; empty.innerHTML=`<i class="far fa-frown-open" aria-hidden="true"></i><p>its empty ...book events to get new</p><a class="btn" href="events reference.html" aria-label="Browse events"><i class="fas fa-calendar-alt"></i> Browse Events</a>`; container.replaceChildren(empty); return; }
+      const frag=document.createDocumentFragment(); orders.sort((a,b)=>new Date(b.dateISO||0)-new Date(a.dateISO||0)).forEach(o=>frag.appendChild(renderOrderCard(o))); container.replaceChildren(frag);
+    })();
+  </script>
+</body>
+</html>
