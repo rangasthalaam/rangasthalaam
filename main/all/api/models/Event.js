@@ -21,6 +21,7 @@ const EventSchema = new mongoose.Schema({
   description: String,
   longDescription: String,
   coverImageUrl: String,
+  coverImagePath: String,
 
   type: { type: String, enum: ['in-person', 'online'], default: 'in-person' },
   startAt: Date,

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Event Registration</title>
+  <link rel="stylesheet" href="../../HomePagestyle.css">
   <style>
     /* Reset some default styling */
     * {
@@ -130,16 +131,19 @@
 </head>
 <body style="background-color: #000;">
 
-<!-- Header section with hackathon title and search bar -->
+<!-- Header (same structure as homepage) -->
 <header>
-  <h1>Event</h1>
+  <div class="logo"><a href="../../homepage.html" class="home-link">Home</a></div>
+  <div class="search-bar"><input type="text" placeholder="Search for Movies, Events, Hackathons"></div>
+  <div class="user-auth" id="userAuth"><a href="../../signin.html" id="signInBtn" class="button">Sign In</a></div>
+  
 </header>
 
 <!-- Main container for registration form -->
 <div class="form-container">
-  <h2>Event Registration Form</h2>
+  <h2 id="eventTitle">Event Registration Form</h2>
 
-  <form>
+  <form id="regForm" action="#" method="post">
     <!-- Email field -->
     <div class="form-group">
       <label for="email" class="required">Email</label>
@@ -206,8 +210,8 @@
 
     <!-- Navigation buttons -->
     <div class="nav-buttons">
-      <button type="button">Back</button>
-      <button type="submit">Register</button>
+      <button type="button" id="backBtn">Back</button>
+      <button type="button" id="submitBtn" onclick="submitReg()">Register</button>
     </div>
   </form>
 </div>
@@ -220,7 +224,67 @@
     // Add 'selected' class to the clicked button
     button.classList.add('selected');
   }
+
+  // Client-side submit -> POST /api/registrations then redirect to /orders.html
+  async function submitReg(){
+    const form = document.getElementById('regForm');
+    if (!form) return;
+    const err = document.getElementById('submitError') || (()=>{ const e=document.createElement('div'); e.id='submitError'; e.style.cssText='margin-top:12px;color:#ff8a8a;display:none;'; form.appendChild(e); return e; })();
+    err.style.display='none'; err.textContent='';
+
+    const params = new URLSearchParams(window.location.search);
+    const title = params.get('title') || 'Event';
+    const genderBtn = document.querySelector('#gender-group .selected');
+    const payload = {
+      eventTitle: title,
+      email: document.getElementById('email').value.trim(),
+      mobile: document.getElementById('mobile').value.trim(),
+      firstName: document.getElementById('first-name').value.trim(),
+      lastName: document.getElementById('last-name').value.trim(),
+      gender: genderBtn ? genderBtn.textContent : '',
+      instituteName: document.getElementById('institute-name').value || ''
+    };
+    try{
+      const res = await fetch('/api/registrations', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify(payload) });
+      if (!res.ok){ const t = await res.text(); throw new Error(t || `HTTP ${res.status}`); }
+      window.location.href = '/orders.html';
+    }catch(e){ err.textContent = e?.message || 'Registration failed. Please sign in and try again.'; err.style.display='block'; }
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const params = new URLSearchParams(window.location.search);
+    const title = params.get('title') || 'Event';
+    const titleEl = document.getElementById('eventTitle');
+    if (titleEl) titleEl.textContent = `${title} — Registration`;
+
+    const form = document.getElementById('regForm');
+    if (!form) return;
+
+    // inline error box
+    const err = document.createElement('div');
+    err.id = 'submitError';
+    err.style.cssText = 'margin-top:12px;color:#ff8a8a;display:none;';
+    form.appendChild(err);
+
+    // Keep back button functional
+    const back = document.getElementById('backBtn'); if (back) back.addEventListener('click', ()=>history.back());
+  });
 </script>
+
+<!-- Ensure localStorage reflects server login first, then load header script -->
+<script>
+  (async function(){
+    try{
+      const r = await fetch('/whoami', { credentials:'include' });
+      const j = await r.json();
+      localStorage.setItem('isLoggedIn', j && j.loggedIn ? 'true' : 'false');
+      if (j && j.username) localStorage.setItem('username', j.username); else localStorage.removeItem('username');
+    }catch(_){ /* ignore */ }
+    const s = document.createElement('script');
+    s.src = '../../scripthome.js';
+    document.body.appendChild(s);
+  })();
+  </script>
 
 </body>
 </html>

@@ -105,15 +105,72 @@
       <div aria-hidden="true" style="color:var(--ink-dim);font-size:.95rem;">Hosted by you</div>
     </div>
 
-    <div class="empty-state">
+    <div id="emptyState" class="empty-state">
       <i class="far fa-calendar-times" aria-hidden="true"></i>
       <p>You have not hosted any events yet.</p>
       <a class="btn" href="Event_registeration.html" aria-label="Register your event">
         <i class="fas fa-plus-circle"></i> Host an Event
       </a>
     </div>
+
+    <div id="eventsList" style="display:none;">
+      <!-- Cards will be injected here -->
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+      <a id="hostSoloBtn" class="btn" href="Event_registeration.html" style="display:none;">
+        <i class="fas fa-plus-circle" style="margin-right:8px;"></i> Host an Event
+      </a>
+    </div>
   </main>
 
   <script src="scripthome.js"></script>
+  <script>
+    (async function(){
+      function pill(status){
+        const color = status==='published' ? '#10B981' : status==='rejected' ? '#EF4444' : '#F59E0B';
+        return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${color}22;color:${color};font-weight:700;font-size:.8rem;">${status}</span>`;
+      }
+
+      function card(evt){
+        const when = (evt.startAt?new Date(evt.startAt).toLocaleString(): '-') +
+                     ' → ' + (evt.endAt?new Date(evt.endAt).toLocaleString(): '-');
+        const img = evt.coverImageUrl || '';
+        return `
+          <div class="glass" style="display:flex;gap:14px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;align-items:center;">
+            ${img ? `<img src="${img}" alt="cover" style="width:80px;height:60px;object-fit:cover;border-radius:8px;">` : ''}
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${evt.title||'-'}</div>
+                ${pill(evt.status||'pending_review')}
+              </div>
+              <div class="help" style="margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${when}</div>
+            </div>
+          </div>`;
+      }
+
+      try{
+        const res = await fetch('/api/events/mine', { credentials:'include' });
+        if(!res.ok){ throw new Error('Not authenticated'); }
+        const events = await res.json();
+        const list = document.getElementById('eventsList');
+        const empty = document.getElementById('emptyState');
+        if (Array.isArray(events) && events.length){
+          empty.style.display = 'none';
+          list.style.display = 'block';
+          list.innerHTML = events.map(card).join('');
+          const solo = document.getElementById('hostSoloBtn');
+          if (solo) { solo.style.display = 'inline-flex'; }
+        } else {
+          empty.style.display = 'grid';
+          list.style.display = 'none';
+          const solo = document.getElementById('hostSoloBtn');
+          if (solo) { solo.style.display = 'none'; }
+        }
+      } catch (e){
+        // if not logged in, keep empty state and show sign-in in header
+      }
+    })();
+  </script>
 </body>
 </html>

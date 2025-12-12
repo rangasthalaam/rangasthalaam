@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Registration</title>
+  <link rel="stylesheet" href="../../HomePagestyle.css">
+  <style>
+    /* Reset some default styling */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Header styling */
+    header {
+      background-color: #030212;
+      color: #ffd700;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 24px;
+    }
+
+    /* Form container styling */
+    .form-container {
+      background-color: #333;
+      color: #ffd700;
+      padding: 20px;
+      max-width: 800px;
+      margin: 20px auto;
+      border-radius: 8px;
+      text-align: left;
+    }
+
+    .form-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    /* Red asterisk for required fields */
+    .form-group label.required:after {
+      content: " *";
+      color: red;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 16px;
+      color: #ffd700;
+      margin-bottom: 5px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="tel"],
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #555;
+      color: #bbb;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .button-group button {
+      padding: 10px 20px;
+      font-size: 14px;
+      border: none;
+      border-radius: 5px;
+      background-color: #555;
+      color: #fff;
+      cursor: pointer;
+      flex: 1 1 30%;
+    }
+
+    .button-group button.selected {
+      background-color: #ffd700;
+      color: #000;
+    }
+
+    .button-group button:hover {
+      background-color: #777;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .nav-buttons button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .nav-buttons button:first-child {
+      background-color: #555;
+      color: #fff;
+    }
+
+    .nav-buttons button:last-child {
+      background-color: #ffd700;
+      color: #000;
+    }
+
+    .nav-buttons button:hover {
+      background-color: #e0b800;
+    }
+  </style>
+</head>
+<body style="background-color: #000;">
+
+<!-- Header (same structure as homepage) -->
+<header>
+  <div class="logo"><a href="../../homepage.html" class="home-link">Home</a></div>
+  <div class="search-bar"><input type="text" placeholder="Search for Movies, Events, Hackathons"></div>
+  <div class="user-auth" id="userAuth"><a href="../../signin.html" id="signInBtn" class="button">Sign In</a></div>
+  
+</header>
+
+<!-- Main container for registration form -->
+<div class="form-container">
+  <h2 id="eventTitle">Event Registration Form</h2>
+
+  <form id="regForm" action="#" method="post">
+    <!-- Email field -->
+    <div class="form-group">
+      <label for="email" class="required">Email</label>
+      <input type="email" id="email" placeholder="Enter your email" required 
+             pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" 
+             title="Please enter a valid email address (e.g., example@example.com)">
+    </div>
+
+    <!-- Mobile field -->
+    <div class="form-group">
+      <label for="mobile" class="required">Mobile</label>
+      <input type="tel" id="mobile" placeholder="+91 9640878600" required 
+             pattern="^\+91[0-9]{10}$" 
+             title="Please enter a valid mobile number starting with +91 followed by 10 digits">
+    </div>
+
+    <!-- First Name and Last Name fields -->
+    <div class="form-group">
+      <label for="first-name" class="required">First Name</label>
+      <input type="text" id="first-name" placeholder="First Name" required>
+    </div>
+    <div class="form-group">
+      <label for="last-name" class="required">Last Name</label>
+      <input type="text" id="last-name" placeholder="Last Name (if applicable)" required>
+    </div>
+
+    <!-- Gender selection -->
+    <div class="form-group">
+      <label class="required">Gender</label>
+      <div class="button-group" id="gender-group">
+        <button type="button" onclick="toggleSelection(this)">Female</button>
+        <button type="button" onclick="toggleSelection(this)">Male</button>
+        <button type="button" onclick="toggleSelection(this)">Transgender</button>
+        <button type="button" onclick="toggleSelection(this)">Intersex</button>
+        <button type="button" onclick="toggleSelection(this)">Non-binary</button>
+        <button type="button" onclick="toggleSelection(this)">Prefer not to say</button>
+        <button type="button" onclick="toggleSelection(this)">Others</button>
+      </div>
+    </div>
+
+    <!-- Institute Name (Dropdown) -->
+    <div class="form-group">
+      <label for="institute-name" class="required">Institute Name</label>
+      <select id="institute-name" required>
+        <option value="">Select your institute</option>
+        <option value="Chaitanya Bharati Institute of Technology">Chaitanya Bharati Institute of Technology</option>
+        <option value="Indian Institute of Technology">Indian Institute of Technology</option>
+        <option value="Banasthali Vidyapith">Banasthali Vidyapith</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <!-- Type selection -->
+    
+
+    <!-- Course (Dropdown) -->
+    
+
+    <!-- Graduating Year -->
+    
+
+    <!-- Course Duration -->
+    
+
+    <!-- Navigation buttons -->
+    <div class="nav-buttons">
+      <button type="button" id="backBtn">Back</button>
+      <button type="button" id="submitBtn" onclick="submitReg()">Register</button>
+    </div>
+  </form>
+</div>
+<script>
+  function toggleSelection(button) {
+    // Remove 'selected' class from all buttons in the same group
+    const group = button.parentElement;
+    Array.from(group.children).forEach(child => child.classList.remove('selected'));
+
+    // Add 'selected' class to the clicked button
+    button.classList.add('selected');
+  }
+
+  // Client-side submit -> POST /api/registrations then redirect to /orders.html
+  async function submitReg(){
+    const form = document.getElementById('regForm');
+    if (!form) return;
+    const err = document.getElementById('submitError') || (()=>{ const e=document.createElement('div'); e.id='submitError'; e.style.cssText='margin-top:12px;color:#ff8a8a;display:none;'; form.appendChild(e); return e; })();
+    err.style.display='none'; err.textContent='';
+
+    const params = new URLSearchParams(window.location.search);
+    const title = params.get('title') || 'Event';
+    const genderBtn = document.querySelector('#gender-group .selected');
+    const payload = {
+      eventTitle: title,
+      email: document.getElementById('email').value.trim(),
+      mobile: document.getElementById('mobile').value.trim(),
+      firstName: document.getElementById('first-name').value.trim(),
+      lastName: document.getElementById('last-name').value.trim(),
+      gender: genderBtn ? genderBtn.textContent : '',
+      instituteName: document.getElementById('institute-name').value || ''
+    };
+    try{
+      const res = await fetch('/api/registrations', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify(payload) });
+      if (!res.ok){ const t = await res.text(); throw new Error(t || `HTTP ${res.status}`); }
+      window.location.href = '/orders.html';
+    }catch(e){ err.textContent = e?.message || 'Registration failed. Please sign in and try again.'; err.style.display='block'; }
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const params = new URLSearchParams(window.location.search);
+    const title = params.get('title') || 'Event';
+    const titleEl = document.getElementById('eventTitle');
+    if (titleEl) titleEl.textContent = `${title} — Registration`;
+
+    const form = document.getElementById('regForm');
+    if (!form) return;
+
+    // inline error box
+    const err = document.createElement('div');
+    err.id = 'submitError';
+    err.style.cssText = 'margin-top:12px;color:#ff8a8a;display:none;';
+    form.appendChild(err);
+
+    // Keep back button functional
+    const back = document.getElementById('backBtn'); if (back) back.addEventListener('click', ()=>history.back());
+  });
+</script>
+
+<!-- Ensure localStorage reflects server login first, then load header script -->
+<script>
+  (async function(){
+    try{
+      const r = await fetch('/whoami', { credentials:'include' });
+      const j = await r.json();
+      localStorage.setItem('isLoggedIn', j && j.loggedIn ? 'true' : 'false');
+      if (j && j.username) localStorage.setItem('username', j.username); else localStorage.removeItem('username');
+    }catch(_){ /* ignore */ }
+    const s = document.createElement('script');
+    s.src = '../../scripthome.js';
+    document.body.appendChild(s);
+  })();
+  </script>
+
+</body>
+</html>

@@ -112,7 +112,8 @@ if (video && thumbnail) {
 }
 
 // 'Book Now' button functionality
-if (bookNowButton) {
+// Only wire this on pages under /events/aura/ to avoid interfering with other folders
+if (bookNowButton && window.location.pathname.indexOf('/events/aura/') !== -1) {
   bookNowButton.addEventListener('click', function() {
     window.open('sample.html', '_self');
   });

@@ -119,26 +119,31 @@
 
   <script src="scripthome.js"></script>
   <script>
-    function readOrders(){ try{ const raw=localStorage.getItem('orders'); if(!raw) return []; const arr=JSON.parse(raw); return Array.isArray(arr)?arr:[]; }catch{ return []; } }
-    function formatINR(paise){ const rupees=(paise??0)/100; return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(rupees); }
     function formatDate(iso){ const d=iso?new Date(iso):new Date(); return d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
-    function renderOrderCard(order){
+    function renderRegCard(row){
       const card=document.createElement('article'); card.className='order-card';
       const left=document.createElement('div'); const right=document.createElement('div'); right.className='order-actions';
-      const title=document.createElement('div'); title.className='order-title'; title.textContent=order.title??'Booking';
-      const sub=document.createElement('div'); sub.className='order-sub'; sub.textContent=order.category?`${order.category}`:'';
+      const title=document.createElement('div'); title.className='order-title'; title.textContent=row.eventTitle||'Event';
+      const sub=document.createElement('div'); sub.className='order-sub'; sub.textContent=`Registered: ${row.firstName||''} ${row.lastName||''}`.trim();
       const meta=document.createElement('div'); meta.className='order-meta';
       const chip=(icon,text)=>{ const s=document.createElement('span'); s.className='meta-chip'; s.innerHTML=`<i class="${icon}"></i>${text}`; return s; };
-      meta.append(chip('far fa-calendar',formatDate(order.dateISO)), chip('fas fa-map-marker-alt',order.venue??'TBA'), chip('fas fa-users',String(order.qty??1)), chip('fas fa-rupee-sign',formatINR(order.amountPaise??0)));
+      meta.append(chip('far fa-calendar',formatDate(row.createdAt)), chip('fas fa-university',row.instituteName||'') );
       left.append(title,sub,meta);
-      const view=document.createElement('a'); view.href='#'; view.className='btn'; view.innerHTML='<i class="fas fa-ticket-alt"></i> View Ticket'; view.setAttribute('aria-label',`View ticket for ${order.title??'booking'}`);
       const help=document.createElement('a'); help.href='support.html'; help.className='link'; help.textContent='Need help?';
-      right.append(view,help); card.append(left,right); return card;
+      right.append(help); card.append(left,right); return card;
     }
-    (function renderOrders(){
-      const container=document.getElementById('ordersContainer'); const orders=readOrders();
-      if(!orders.length){ const empty=document.createElement('div'); empty.className='empty-state'; empty.innerHTML=`<i class="far fa-frown-open" aria-hidden="true"></i><p>its empty ...book events to get new</p><a class="btn" href="events reference.html" aria-label="Browse events"><i class="fas fa-calendar-alt"></i> Browse Events</a>`; container.replaceChildren(empty); return; }
-      const frag=document.createDocumentFragment(); orders.sort((a,b)=>new Date(b.dateISO||0)-new Date(a.dateISO||0)).forEach(o=>frag.appendChild(renderOrderCard(o))); container.replaceChildren(frag);
+
+    (async function renderRegs(){
+      const container=document.getElementById('ordersContainer');
+      try{
+        const res=await fetch('/api/registrations/mine',{credentials:'include'});
+        if(!res.ok) throw new Error('not auth');
+        const rows=await res.json();
+        if(!Array.isArray(rows) || !rows.length){ throw new Error('empty'); }
+        const frag=document.createDocumentFragment(); rows.forEach(r=>frag.appendChild(renderRegCard(r))); container.replaceChildren(frag);
+      }catch{
+        const empty=document.createElement('div'); empty.className='empty-state'; empty.innerHTML=`<i class="far fa-frown-open" aria-hidden="true"></i><p>its empty ...book events to get new</p><a class="btn" href="events reference.html" aria-label="Browse events"><i class="fas fa-calendar-alt"></i> Browse Events</a>`; container.replaceChildren(empty);
+      }
     })();
   </script>
 </body>

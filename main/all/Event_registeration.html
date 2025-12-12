@@ -639,8 +639,12 @@
         if (file){
           try{
             const fd = new FormData(); fd.append('file', file);
-            const up = await fetch('/api/uploads/image', { method:'POST', credentials:'include', body: fd });
-            if (up.ok){ const out = await up.json(); p.coverImageUrl = out.url; } // needs tiny server endpoint
+            const up = await fetch('/api/events/upload', { method:'POST', credentials:'include', body: fd });
+            if (up.ok){
+              const out = await up.json();
+              p.coverImageUrl = out.url;   // absolute URL while server is running
+              p.coverImagePath = out.path; // relative path for local/offline access
+            }
           }catch{}
         }
       }

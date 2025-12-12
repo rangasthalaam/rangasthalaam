@@ -1,0 +1,169 @@
+  <!-- Carousel Section -->
+  <!-- Movies Running Section -->
+<div class="carousel-section">
+  <button class="carousel-button prev">&#10094;</button> <!-- Left Arrow -->
+  <button class="carousel-button next">&#10095;</button> <!-- Right Arrow -->
+  <h2>Movies Running</h2>
+  <div class="see-all-container">
+    <a href="movie_seeall.html" class="see-all-button">See All</a>
+  </div>
+  <div class="container">
+    <a href="movies running/vettiyan/vettaiyanbooking.html" class="box">
+      <img src="movies running/vettiyan/vettaiyan.jpg" 
+           srcset="movies running/vettiyan/vettaiyan-small.jpg 480w,
+                   movies running/vettiyan/vettaiyan.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 1">
+    </a>
+    <a href="movies running/swag/SwagBookinPage.html" class="box">
+      <img src="movies running/swag/swag.jpg" 
+           srcset="movies running/swag/swag-small.jpg 480w,
+                   movies running/swag/swag.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 2">
+    </a>
+    <a href="movies running/joker 2/jaker2booking.html" class="box">
+      <img src="movies running/joker 2/joker.jpg" 
+           srcset="movies running/joker 2/joker-small.jpg 480w,
+                   movies running/joker 2/joker.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 3">
+    </a>
+    <a href="movies running/satyam sundaram/satyamsundarambooking.html" class="box">
+      <img src="movies running/satyam sundaram/satyam sundaram.jpg" 
+           srcset="movies running/satyam sundaram/satyam-sundaram-small.jpg 480w,
+                   movies running/satyam sundaram/satyam sundaram.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 4">
+    </a>
+    <a href="movies running/matin/martinbooking.html" class="box">
+      <img src="movies running/matin/matin-poster.jpg" 
+           srcset="movies running/matin/matin-poster-small.jpg 480w,
+                   movies running/matin/matin-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 5">
+    </a>
+    <a href="movies running/vishvam/vishwanbooking.html" class="box">
+      <img src="movies running/vishvam/vishwam.jpg" 
+           srcset="movies running/vishvam/vishwam-small.jpg 480w,
+                   movies running/vishvam/vishwam.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 6">
+    </a>
+    <a href="movies running/jigar/jigarbooking.html" class="box">
+      <img src="movies running/jigar/jigar-poster.jpg" 
+           srcset="movies running/jigar/jigar-poster-small.jpg 480w,
+                   movies running/jigar/jigar-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 7">
+    </a>
+    <a href="movies running/jakkana/jakkananbooking.html" class="box">
+      <img src="movies running/jakkana/jakkana-poster.jpg" 
+           srcset="movies running/jakkana/jakkana-poster-small.jpg 480w,
+                   movies running/jakkana/jakkana-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 8">
+    </a>
+    <a href="movies running/maa nanna/maa-nannabooking.html" class="box">
+      <img src="movies running/maa nanna/maa naana superhero-poster.jpg" 
+           srcset="movies running/maa nanna/maa naana superhero-poster-small.jpg 480w,
+                   movies running/maa nanna/maa naana superhero-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 9">
+    </a>
+    <a href="movies running/dm4/dm4booking.html" class="box">
+      <img src="movies running/dm4/dm4-poster.jpg" 
+           srcset="movies running/dm4/dm4-poster-small.jpg 480w,
+                   movies running/dm4/dm4-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 10">
+    </a>
+  </div>
+  
+</div>
+</div>
+
+<!-- Top OTT Content Section -->
+<div class="carousel-section">
+  <button class="carousel-button prev">&#10094;</button> <!-- Left Arrow -->
+  <button class="carousel-button next">&#10095;</button> <!-- Right Arrow -->
+  <h2>TOP OTT CONTENT THIS WEEK</h2>
+  <div class="see-all-container">
+    <a href="movie_seeall.html" class="see-all-button">See All</a>
+  </div>
+  <div class="container">
+    <a href="ott/citidel/citadel.html" class="box">
+      <img src="ott/citidel/CitadelDianahd_poster.jpg" 
+           srcset="ott/citidel/CitadelDianahd_poster.jpg 480w,
+                   ott/citidel/CitadelDianahd_poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Citadel Diana Poster">
+  </a>
+    </a>
+    <a href="ott/Girl Haunts Boy/girlhauntsboy.html" class="box">
+      <img src="ott/Girl Haunts Boy/Girl Haunts Boyhd-poster.png" 
+           srcset="ott/Girl Haunts Boy/Girl Haunts Boyhd-poster.png 480w,
+                   ott/Girl Haunts Boy/Girl Haunts Boyhd-poster.png 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 2">
+    </a>
+    <a href="ott/Outer Banks Season 4 Part 1/outerbanks.html" class="box">
+      <img src="ott/Outer Banks Season 4 Part 1/Outer Banks Season 4 Part 1hd-poster.jpg" 
+           srcset="ott/Outer Banks Season 4 Part 1/Outer Banks Season 4 Part 1hd-poster.jpg 480w,
+                   ott/Outer Banks Season 4 Part 1/Outer Banks Season 4 Part 1hd-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 3">
+    </a>
+    <a href="ott/Raat Jawaan Hai/raatjawaanhai.html" class="box">
+      <img src="ott/Raat Jawaan Hai/Raat Jawaan Haihd-poster.jpg" 
+           srcset="ott/Raat Jawaan Hai/Raat Jawaan Haihd-poster.jpg 480w,
+                   ott/Raat Jawaan Hai/Raat Jawaan Haihd-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 4">
+    </a>
+    <a href="ott/Sarfirahd/safiara.html" class="box">
+      <img src="ott/Sarfirahd/Sarfirahd-poster.jpg" 
+           srcset="ott/Sarfirahd/Sarfirahd-poster.jpg 480w,
+                   ott/Sarfirahd/Sarfirahd-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 5">
+    </a>
+    <a href="ott/stree2/stree2.html" class="box">
+      <img src="ott/stree2/Stree 2SarkateKaAatankhd-poster.jpg" 
+           srcset="ott/stree2/Stree 2SarkateKaAatankhd-poster.jpg 480w,
+                   ott/stree2/Stree 2SarkateKaAatankhd-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 6">
+    </a>
+    <a href="ott/Teacup/teacup.html" class="box">
+      <img src="ott/Teacup/Teacuphd-poster.jpg" 
+           srcset="ott/Teacup/Teacuphd-poster.jpg 480w,
+                   ott/Teacup/Teacuphd-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 7">
+    </a>
+    <a href="ott/Tomb_Raider_-_Legend/tombrider.html" class="box">
+      <img src="ott/Tomb_Raider_-_Legend/Tomb_Raider_-_Legendhd-poster.png" 
+           srcset="ott/Tomb_Raider_-_Legend/Tomb_Raider_-_Legendhd-poster.png 480w,
+                   ott/Tomb_Raider_-_Legend/Tomb_Raider_-_Legendhd-poster.png 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 8">
+    </a>
+    <a href="ott/Uprising/uprising.html" class="box">
+      <img src="ott/Uprising/Uprising-poster.jpg" 
+           srcset="ott/Uprising/Uprising-poster.jpg 480w,
+                   ott/Uprising/Uprising-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 9">
+    </a>
+    <a href="ott/Vaazhai/vaazhai.html" class="box">
+      <img src="ott/Vaazhai/Vaazhai hd-poster.jpg" 
+           srcset="ott/Vaazhai/Vaazhai hd-poster.jpg 480w,
+                   ott/Vaazhai/Vaazhai hd-poster.jpg 768w" 
+           sizes="(max-width: 480px) 90vw, (max-width: 768px) 45vw, 11vw" 
+           alt="Movie 10">
+    </a>
+  </div>
+</div>
+
+

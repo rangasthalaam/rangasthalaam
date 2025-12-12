@@ -21,10 +21,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Check login status on page load
-  function checkLoginStatus() {
+  // Initial render from localStorage, then sync with server and re-render
+  function initialRenderFromStorage(){
     const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
     updateHeader(isLoggedIn);
+  }
+
+  async function syncLoginStatus(){
+    try{
+      const r = await fetch('/whoami', { credentials: 'include' });
+      const j = await r.json();
+      const is = !!(j && j.loggedIn);
+      localStorage.setItem('isLoggedIn', is ? 'true' : 'false');
+      if (is && j.username) localStorage.setItem('username', j.username); else localStorage.removeItem('username');
+      updateHeader(is);
+    }catch(_){ /* ignore */ }
   }
 
   // Update header based on login status
@@ -84,7 +95,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Initial login status check
-  checkLoginStatus();
+  initialRenderFromStorage();
+  syncLoginStatus();
 });
 
 // Function to show the navigation sidebar (hamburger menu)
@@ -237,7 +249,7 @@ function init() {
   // Make the "Home" logo act like a link to the home page
   const logoEl = document.querySelector('.logo');
   if (logoEl) {
-    const goHome = () => { window.location.href = 'homepage.html'; }; // change if your home file differs
+    const goHome = () => { window.location.href = '/homepage.html'; }; // absolute path to avoid nested folder 404s
     logoEl.style.cursor = 'pointer';
     logoEl.setAttribute('role', 'link');
     logoEl.setAttribute('tabindex', '0');

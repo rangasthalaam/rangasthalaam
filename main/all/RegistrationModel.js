@@ -25,6 +25,6 @@ const UserSubSchema = new mongoose.Schema({
 
 const RegistrationSchema = new mongoose.Schema({
   user: { type: [UserSubSchema], default: [] }
-}, { collection: 'registration' });
+}, { collection: 'userdata' });
 
 module.exports = mongoose.model('Registration', RegistrationSchema);

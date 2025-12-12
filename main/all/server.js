@@ -1,37 +1,84 @@
 // main/all/server.js
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const session = require('express-session');
 const bcrypt = require('bcrypt');
 const path = require('path');
 const fs = require('fs');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
 const { body, validationResult } = require('express-validator');
+const MongoStore = require('connect-mongo');
+
+// Load environment variables with defaults
+const PORT = process.env.PORT || 5000;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/rangasthlaam';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'your-secret-key-please-change-this';
+
+// Initialize express app
+const app = express();
 
 const Registration = require('./RegistrationModel');
 const Seat = require('./SeatModel');
 
-const app = express();
-const PORT = process.env.PORT || 5000;
-
 /* -------------------------------------------------------------------------- */
 /*                               Core Middleware                               */
 /* -------------------------------------------------------------------------- */
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(express.static(path.join(__dirname)));
 
-// sessions
-app.use(session({
+// Security middleware (relax CSP to allow inline scripts used by signin.html)
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+}));
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' 
+    ? 'https://your-production-domain.com' 
+    : 'http://localhost:3000',
+  credentials: true
+}));
+
+// Request logging
+app.use(morgan('dev'));
+
+// Body parsing
+app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+
+// Static files
+app.use(express.static(path.join(__dirname), {
+  setHeaders: (res) => {
+    res.set('Cache-Control', 'public, max-age=31536000');
+  }
+}));
+
+// Session configuration (persist to Mongo so login survives server restarts)
+const sessionConfig = {
   name: 'sid',
-  secret: 'your-secret-key',     // TODO: move to ENV
+  secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
+  store: MongoStore.create({
+    mongoUrl: MONGODB_URI,
+    collectionName: 'sessions',
+    ttl: 60 * 60 * 24 * 7, // 7 days in seconds
+    autoRemove: 'native',
+  }),
   cookie: {
     httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    secure: false,               // set true only when HTTPS + trust proxy
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
   },
-}));
+};
+
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1); // Trust first proxy
+  sessionConfig.cookie.secure = true; // Serve secure cookies
+}
+
+app.use(session(sessionConfig));
 
 // tiny debug
 app.get('/whoami', (req, res) => {
@@ -45,15 +92,51 @@ app.get('/whoami', (req, res) => {
 /* -------------------------------------------------------------------------- */
 /*                              Database Connection                            */
 /* -------------------------------------------------------------------------- */
-mongoose.connect('mongodb://localhost:27017/ranga')
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('MongoDB connection error:', err));
+const connectDB = async () => {
+  console.log('🔄 Attempting to connect to MongoDB...');
+  try {
+    await mongoose.connect(MONGODB_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+      connectTimeoutMS: 10000,
+    });
+    console.log('✅ Successfully connected to MongoDB');
+    console.log(`📊 Using database: ${mongoose.connection.name}`);
+  } catch (error) {
+    console.error('❌ MongoDB connection failed:', error.message);
+    console.log('\nTroubleshooting steps:');
+    console.log('1. Make sure MongoDB is installed and running');
+    console.log('2. Try running "mongod" in a new terminal');
+    console.log('3. Check if MongoDB service is running (services.msc)');
+    console.log('4. Verify the connection string: ', MONGODB_URI);
+    process.exit(1);
+  }
+};
+
+// Handle MongoDB connection events
+mongoose.connection.on('connected', () => {
+  console.log('📡 MongoDB connected successfully');  
+});
+
+mongoose.connection.on('error', (err) => {
+  console.error('❌ MongoDB connection error:', err.message);
+});
+
+mongoose.connection.on('disconnected', () => {
+  console.log('⚠️  MongoDB disconnected. Attempting to reconnect...');
+  setTimeout(() => connectDB(), 5000); // Retry after 5 seconds
+});
+
+// Initialize database connection
+connectDB();
 
 /* -------------------------------------------------------------------------- */
 /*                                Static uploads                               */
 /* -------------------------------------------------------------------------- */
 // Ensure uploads dir exists and serve it statically once
-const uploadsDir = path.join(__dirname, 'uploads');
+const uploadsDir = path.join(__dirname, 'upload images');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir));
 
@@ -68,12 +151,19 @@ app.use('/api/users', usersRouter);
 /* -------------------------------------------------------------------------- */
 const eventsRouter = require('./api/routes/events'); // uses its own multer, saves with extensions
 app.use('/api/events', eventsRouter);
+const registrationsRouter = require('./api/routes/registrations');
+app.use('/api/registrations', registrationsRouter);
 
 /* -------------------------------------------------------------------------- */
 /*                               Static Endpoints                              */
 /* -------------------------------------------------------------------------- */
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'homepage.html'));
+});
+
+// Compatibility redirect: if any page tries to open startup/sample.html, serve the real aura sample
+app.get('/events/startup/sample.html', (req, res) => {
+  res.redirect(301, '/events/aura/sample.html');
 });
 
 app.get('/payment.html', (req, res) => {
@@ -290,6 +380,44 @@ app.get('/get-booking-details', (req, res) => {
 /* -------------------------------------------------------------------------- */
 /*                                   Start                                    */
 /* -------------------------------------------------------------------------- */
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({
+    status: 'error',
+    message: 'Something went wrong!',
+    ...(process.env.NODE_ENV === 'development' && { error: err.message })
+  });
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    status: 'fail',
+    message: `Can't find ${req.originalUrl} on this server!`
+  });
+});
+
+// Start server
+const server = app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`🌐 http://localhost:${PORT}`);
+});
+
+// Handle unhandled promise rejections
+process.on('unhandledRejection', (err) => {
+  console.error('UNHANDLED REJECTION! 💥 Shutting down...');
+  console.error(err.name, err.message);
+  server.close(() => {
+    process.exit(1);
+  });
+});
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (err) => {
+  console.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
+  console.error(err.name, err.message);
+  server.close(() => {
+    process.exit(1);
+  });
 });
